@@ -13,4 +13,4 @@ export const generateAvailableDatesKey = (countryID, departureID) => R.join(
     ])
 );
 
-export const rejectPastAvailableDates = R.reject(({ date }) => moment(date).isBefore(moment(), 'day'));
+export const removePastAvailableDates = R.reject(({ date }) => moment(date).isBefore(moment(), 'day'));
