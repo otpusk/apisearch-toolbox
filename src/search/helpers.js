@@ -1,3 +1,4 @@
+import moment from 'moment';
 import * as R from 'ramda';
 
 export const sortOffersByMinPrice = (currency) => R.sort(R.ascend(R.path(['price', currency])));
@@ -11,3 +12,5 @@ export const generateAvailableDatesKey = (countryID, departureID) => R.join(
         Number(departureID)
     ])
 );
+
+export const rejectPastAvailableDates = R.reject(({ date }) => moment(date).isBefore(moment(), 'day'));
