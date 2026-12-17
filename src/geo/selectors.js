@@ -11,7 +11,6 @@ const getIATA = (_, { iata }) => iata;
 const getCountryID = (_, { countryID }) => countryID;
 const getHotelID = (_, { hotelID }) => hotelID;
 const getHotelKey = (_, { hotelKey }) => hotelKey;
-const getTransport = (_, { transport }) => transport;
 
 const getDeparturesByImmutableStructure = createSelector(
     domain,
@@ -51,23 +50,16 @@ export const getDepartureByIATA = () => createSelector(
     )
 );
 
-export const getDeparturesByCountries = () => createSelector(
+export const getDepartureCountriesSortedByWeight = () => createSelector(
     getDepartures(),
-    getTransport,
-    (departures, transport) => R.call(
-        R.pipe(
-            R.filter(({ transports }) => transports.includes(transport)),
-            R.collectBy(R.path(['country', 'id'])),
-            R.map(R.sortWith([
-                R.descend(R.propOr(-Infinity, 'weight')),
-                ({ name: a }, { name: b }) => a.localeCompare(b)
-            ])),
-            R.map((countryDepartures) => ({ ...R.head(countryDepartures).country, departures: countryDepartures })),
-            R.sort(R.descend(R.pathOr(-Infinity, ['departures', 0, 'weight']))),
-            R.partition(R.pathSatisfies(R.isNotNil, ['departures', 0, 'weight'])),
-            R.zipObj(['popular', 'rest'])
-        ),
-        departures
+    R.pipe(
+        R.sortWith([
+            R.descend(R.propOr(-Infinity, 'weight')),
+            ({ name: a }, { name: b }) => a.localeCompare(b)
+        ]),
+        R.collectBy(R.path(['country', 'id'])),
+        R.map((departures) => ({ country: R.head(departures).country, departures })),
+        R.sort(R.descend(R.pathOr(-Infinity, ['departures', 0, 'weight'])))
     )
 );
 
