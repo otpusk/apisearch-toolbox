@@ -3,7 +3,7 @@
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.getTopCountry = exports.getTopCountries = exports.getSuggests = exports.getSuggestEntity = exports.getOperatorsSortedByRank = exports.getOperatorsMap = exports.getOperators = exports.getOperator = exports.getHotelsByKey = exports.getHotelsByCountry = exports.getHotelByKey = exports.getHotelByCountry = exports.getGeoTreeByCountryId = exports.getFlightPorts = exports.getFlightPort = exports.getDepartures = exports.getDepartureById = exports.getDepartureByIATA = exports.getDepartureByDefaultGeo = exports.getCountry = exports.getCountries = exports.getCitiesStore = exports.getCitiesByCountry = exports.getActiveOperators = void 0;
+exports.getTopCountry = exports.getTopCountries = exports.getSuggests = exports.getSuggestEntity = exports.getOperatorsSortedByRank = exports.getOperatorsMap = exports.getOperators = exports.getOperator = exports.getHotelsByKey = exports.getHotelsByCountry = exports.getHotelByKey = exports.getHotelByCountry = exports.getGeoTreeByCountryId = exports.getFlightPorts = exports.getFlightPort = exports.getDepartures = exports.getDepartureCountriesSortedByWeight = exports.getDepartureById = exports.getDepartureByIATA = exports.getDepartureByDefaultGeo = exports.getCountry = exports.getCountries = exports.getCitiesStore = exports.getCitiesByCountry = exports.getActiveOperators = void 0;
 var _reselect = require("reselect");
 var R = _interopRequireWildcard(require("ramda"));
 function _getRequireWildcardCache(e) { if ("function" != typeof WeakMap) return null; var r = new WeakMap(), t = new WeakMap(); return (_getRequireWildcardCache = function (e) { return e ? t : r; })(e); }
@@ -56,39 +56,52 @@ const getDepartureById = () => (0, _reselect.createSelector)(getDepartures(), ge
 exports.getDepartureById = getDepartureById;
 const getDepartureByIATA = () => (0, _reselect.createSelector)(getDepartures(), getIATA, (list, code) => R.find(R.pipe(R.prop('iata'), R.equals(code)), list));
 exports.getDepartureByIATA = getDepartureByIATA;
+const getDepartureCountriesSortedByWeight = () => (0, _reselect.createSelector)(getDepartures(), R.pipe(R.sortWith([R.descend(R.propOr(-Infinity, 'weight')), (_ref7, _ref8) => {
+  let {
+    name: a
+  } = _ref7;
+  let {
+    name: b
+  } = _ref8;
+  return a.localeCompare(b);
+}]), R.collectBy(R.path(['country', 'id'])), R.map(departures => ({
+  country: R.head(departures).country,
+  departures
+})), R.sort(R.descend(R.pathOr(-Infinity, ['departures', 0, 'weight'])))));
+exports.getDepartureCountriesSortedByWeight = getDepartureCountriesSortedByWeight;
 const getFlightPorts = exports.getFlightPorts = (0, _reselect.createSelector)(domain, geo => geo.get('flightPorts'));
 const getFlightPort = () => (0, _reselect.createSelector)(getFlightPorts, getIATA, (ports, iata) => R.prop(iata, ports));
 exports.getFlightPort = getFlightPort;
-const getOperators = () => (0, _reselect.createSelector)(domain, (_, _ref7) => {
+const getOperators = () => (0, _reselect.createSelector)(domain, (_, _ref9) => {
   let {
     key
-  } = _ref7;
+  } = _ref9;
   return key;
 }, (geo, key) => R.call(R.pipe(operators => operators.toObject(), R.prop(key), R.ifElse(Boolean, operators => operators.toArray(), R.always(EMPTY_ARRAY))), geo.get('operators')));
 exports.getOperators = getOperators;
 const getOperatorsMap = () => (0, _reselect.createSelector)(getOperators(), operators => R.call(R.pipe(R.map(operator => [operator.id, operator]), R.fromPairs), operators));
 exports.getOperatorsMap = getOperatorsMap;
-const getOperator = () => (0, _reselect.createSelector)(getOperators(), (_, _ref8) => {
+const getOperator = () => (0, _reselect.createSelector)(getOperators(), (_, _ref10) => {
   let {
     operatorID
-  } = _ref8;
+  } = _ref10;
   return operatorID;
-}, (operatorsArray, findID) => R.find(_ref9 => {
+}, (operatorsArray, findID) => R.find(_ref11 => {
   let {
     id
-  } = _ref9;
+  } = _ref11;
   return Number(id) === Number(findID);
 }, operatorsArray));
 exports.getOperator = getOperator;
 const getActiveOperators = () => (0, _reselect.createSelector)(getOperators(), R.filter(R.prop('active')));
 exports.getActiveOperators = getActiveOperators;
-const getOperatorsSortedByRank = () => (0, _reselect.createSelector)(getOperators(), R.sortWith([R.ascend(R.propOr(Infinity, 'rank')), (_ref10, _ref11) => {
+const getOperatorsSortedByRank = () => (0, _reselect.createSelector)(getOperators(), R.sortWith([R.ascend(R.propOr(Infinity, 'rank')), (_ref12, _ref13) => {
   let {
     name: a
-  } = _ref10;
+  } = _ref12;
   let {
     name: b
-  } = _ref11;
+  } = _ref13;
   return a.localeCompare(b);
 }]));
 exports.getOperatorsSortedByRank = getOperatorsSortedByRank;
@@ -114,18 +127,18 @@ exports.getHotelsByKey = getHotelsByKey;
 const getHotelByKey = () => (0, _reselect.createSelector)(getHotelsByKey, getHotelID, (hotels, id) => R.find(hotel => hotel.id === id, hotels));
 exports.getHotelByKey = getHotelByKey;
 const getGeoTree = state => domain(state).get('geoTree');
-const getGeoTreeByCountryId = (state, _ref12) => {
+const getGeoTreeByCountryId = (state, _ref14) => {
   let {
     countryID
-  } = _ref12;
+  } = _ref14;
   return getGeoTree(state)[countryID] || EMPTY_ARRAY;
 };
 exports.getGeoTreeByCountryId = getGeoTreeByCountryId;
 const getSuggestEntities = (0, _reselect.createSelector)(domain, geo => geo.get('suggestEntities'));
-const getSuggestionIndex = (state, _ref13) => {
+const getSuggestionIndex = (state, _ref15) => {
   let {
     key
-  } = _ref13;
+  } = _ref15;
   return domain(state).getIn(['suggestions', key]);
 };
 const getSuggests = () => (0, _reselect.createSelector)(getSuggestEntities, getSuggestionIndex, (entities, index) => {
@@ -140,12 +153,12 @@ const getSuggests = () => (0, _reselect.createSelector)(getSuggestEntities, getS
   };
 });
 exports.getSuggests = getSuggests;
-const getSuggestEntity = (state, _ref14) => {
+const getSuggestEntity = (state, _ref16) => {
   var _getSuggestEntities$t;
   let {
     type,
     id
-  } = _ref14;
+  } = _ref16;
   return (_getSuggestEntities$t = getSuggestEntities(state)[type]) === null || _getSuggestEntities$t === void 0 ? void 0 : _getSuggestEntities$t[id];
 };
 exports.getSuggestEntity = getSuggestEntity;

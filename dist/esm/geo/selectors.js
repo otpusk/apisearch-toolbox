@@ -44,34 +44,46 @@ export const getDepartures = () => createSelector(getDeparturesByImmutableStruct
 export const getDepartureByDefaultGeo = () => createSelector(getDeparturesByImmutableStructure, getDepartureID, (map, id) => R.find(departure => departure.id === id, R.propOr(EMPTY_ARRAY, DEFAULT_DEPARTURE_GEO_ID, map.toJS())));
 export const getDepartureById = () => createSelector(getDepartures(), getDepartureID, (list, id) => R.find(R.pipe(R.prop('id'), R.equals(id)), list));
 export const getDepartureByIATA = () => createSelector(getDepartures(), getIATA, (list, code) => R.find(R.pipe(R.prop('iata'), R.equals(code)), list));
+export const getDepartureCountriesSortedByWeight = () => createSelector(getDepartures(), R.pipe(R.sortWith([R.descend(R.propOr(-Infinity, 'weight')), (_ref7, _ref8) => {
+  let {
+    name: a
+  } = _ref7;
+  let {
+    name: b
+  } = _ref8;
+  return a.localeCompare(b);
+}]), R.collectBy(R.path(['country', 'id'])), R.map(departures => ({
+  country: R.head(departures).country,
+  departures
+})), R.sort(R.descend(R.pathOr(-Infinity, ['departures', 0, 'weight'])))));
 export const getFlightPorts = createSelector(domain, geo => geo.get('flightPorts'));
 export const getFlightPort = () => createSelector(getFlightPorts, getIATA, (ports, iata) => R.prop(iata, ports));
-export const getOperators = () => createSelector(domain, (_, _ref7) => {
+export const getOperators = () => createSelector(domain, (_, _ref9) => {
   let {
     key
-  } = _ref7;
+  } = _ref9;
   return key;
 }, (geo, key) => R.call(R.pipe(operators => operators.toObject(), R.prop(key), R.ifElse(Boolean, operators => operators.toArray(), R.always(EMPTY_ARRAY))), geo.get('operators')));
 export const getOperatorsMap = () => createSelector(getOperators(), operators => R.call(R.pipe(R.map(operator => [operator.id, operator]), R.fromPairs), operators));
-export const getOperator = () => createSelector(getOperators(), (_, _ref8) => {
+export const getOperator = () => createSelector(getOperators(), (_, _ref10) => {
   let {
     operatorID
-  } = _ref8;
+  } = _ref10;
   return operatorID;
-}, (operatorsArray, findID) => R.find(_ref9 => {
+}, (operatorsArray, findID) => R.find(_ref11 => {
   let {
     id
-  } = _ref9;
+  } = _ref11;
   return Number(id) === Number(findID);
 }, operatorsArray));
 export const getActiveOperators = () => createSelector(getOperators(), R.filter(R.prop('active')));
-export const getOperatorsSortedByRank = () => createSelector(getOperators(), R.sortWith([R.ascend(R.propOr(Infinity, 'rank')), (_ref10, _ref11) => {
+export const getOperatorsSortedByRank = () => createSelector(getOperators(), R.sortWith([R.ascend(R.propOr(Infinity, 'rank')), (_ref12, _ref13) => {
   let {
     name: a
-  } = _ref10;
+  } = _ref12;
   let {
     name: b
-  } = _ref11;
+  } = _ref13;
   return a.localeCompare(b);
 }]));
 const getCountriesByImmutableStructure = createSelector(domain, geo => geo.get('countries'));
@@ -91,17 +103,17 @@ export const getHotelByCountry = () => createSelector(getHotelsByCountry(), getH
 export const getHotelsByKey = () => createSelector(getHotelsStore, getHotelKey, (hotelsStore, key) => hotelsStore.has(key) ? hotelsStore.get(key).toArray() : EMPTY_ARRAY);
 export const getHotelByKey = () => createSelector(getHotelsByKey, getHotelID, (hotels, id) => R.find(hotel => hotel.id === id, hotels));
 const getGeoTree = state => domain(state).get('geoTree');
-export const getGeoTreeByCountryId = (state, _ref12) => {
+export const getGeoTreeByCountryId = (state, _ref14) => {
   let {
     countryID
-  } = _ref12;
+  } = _ref14;
   return getGeoTree(state)[countryID] || EMPTY_ARRAY;
 };
 const getSuggestEntities = createSelector(domain, geo => geo.get('suggestEntities'));
-const getSuggestionIndex = (state, _ref13) => {
+const getSuggestionIndex = (state, _ref15) => {
   let {
     key
-  } = _ref13;
+  } = _ref15;
   return domain(state).getIn(['suggestions', key]);
 };
 export const getSuggests = () => createSelector(getSuggestEntities, getSuggestionIndex, (entities, index) => {
@@ -115,11 +127,11 @@ export const getSuggests = () => createSelector(getSuggestEntities, getSuggestio
     hotel: hydrate('hotel')
   };
 });
-export const getSuggestEntity = (state, _ref14) => {
+export const getSuggestEntity = (state, _ref16) => {
   var _getSuggestEntities$t;
   let {
     type,
     id
-  } = _ref14;
+  } = _ref16;
   return (_getSuggestEntities$t = getSuggestEntities(state)[type]) === null || _getSuggestEntities$t === void 0 ? void 0 : _getSuggestEntities$t[id];
 };
