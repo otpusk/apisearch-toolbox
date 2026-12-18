@@ -50,6 +50,19 @@ export const getDepartureByIATA = () => createSelector(
     )
 );
 
+export const getDepartureCountriesSortedByWeight = () => createSelector(
+    getDepartures(),
+    R.pipe(
+        R.sortWith([
+            R.descend(R.propOr(-Infinity, 'weight')),
+            ({ name: a }, { name: b }) => a.localeCompare(b)
+        ]),
+        R.collectBy(R.path(['country', 'id'])),
+        R.map((departures) => ({ country: R.head(departures).country, departures })),
+        R.sort(R.descend(R.pathOr(-Infinity, ['departures', 0, 'weight'])))
+    )
+);
+
 export const getFlightPorts = createSelector(
     domain,
     (geo) => geo.get('flightPorts')
